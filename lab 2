@@ -1,0 +1,108 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# =========================
+# DATA (2D Binary Dataset)
+# =========================
+X = np.array([
+    [1, 2],
+    [2, 3],
+    [3, 3],
+    [5, 6],
+    [6, 7]
+])
+
+y = np.array([0, 0, 0, 1, 1])
+
+
+# =========================
+# PERCEPTRON FROM SCRATCH
+# =========================
+class Perceptron:
+    def __init__(self, learning_rate=0.01, epochs=1000):
+        self.lr = learning_rate
+        self.epochs = epochs
+
+    def fit(self, X, y):
+        n_samples, n_features = X.shape
+        self.w = np.zeros(n_features)
+        self.b = 0
+
+        for _ in range(self.epochs):
+            for i in range(n_samples):
+                z = np.dot(X[i], self.w) + self.b
+                y_pred = 1 if z >= 0 else 0
+
+                update = self.lr * (y[i] - y_pred)
+                self.w += update * X[i]
+                self.b += update
+
+    def predict(self, X):
+        z = np.dot(X, self.w) + self.b
+        return np.where(z >= 0, 1, 0)
+
+
+# =========================
+# LOGISTIC REGRESSION FROM SCRATCH
+# =========================
+class LogisticRegression:
+    def __init__(self, learning_rate=0.1, epochs=1000):
+        self.lr = learning_rate
+        self.epochs = epochs
+
+    def sigmoid(self, z):
+        return 1 / (1 + np.exp(-z))
+
+    def fit(self, X, y):
+        n_samples, n_features = X.shape
+        self.w = np.zeros(n_features)
+        self.b = 0
+
+        for _ in range(self.epochs):
+            z = np.dot(X, self.w) + self.b
+            y_pred = self.sigmoid(z)
+
+            dw = (1 / n_samples) * np.dot(X.T, (y_pred - y))
+            db = (1 / n_samples) * np.sum(y_pred - y)
+
+            self.w -= self.lr * dw
+            self.b -= self.lr * db
+
+    def predict(self, X):
+        z = np.dot(X, self.w) + self.b
+        y_pred = self.sigmoid(z)
+        return np.where(y_pred >= 0.5, 1, 0)
+
+
+# =========================
+# DECISION BOUNDARY PLOTTER
+# =========================
+def plot_decision_boundary(X, y, model, title):
+    plt.scatter(X[:, 0], X[:, 1], c=y, cmap='bwr', edgecolors='k')
+
+    x1_vals = np.linspace(X[:, 0].min(), X[:, 0].max(), 100)
+    w1, w2 = model.w
+    b = model.b
+
+    x2_vals = -(w1 * x1_vals + b) / w2
+
+    plt.plot(x1_vals, x2_vals, 'k--')
+    plt.xlabel("Feature 1")
+    plt.ylabel("Feature 2")
+    plt.title(title)
+    plt.show()
+
+
+# =========================
+# TRAIN & PLOT
+# =========================
+
+# Perceptron
+perceptron = Perceptron()
+perceptron.fit(X, y)
+plot_decision_boundary(X, y, perceptron, "Perceptron Decision Boundary")
+
+# Logistic Regression
+log_reg = LogisticRegression()
+log_reg.fit(X, y)
+plot_decision_boundary(X, y, log_reg, "Logistic Regression Decision Boundary")
